@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Runtime artifacts (se generan al arrancar)
+dump/
+logs/
+config/

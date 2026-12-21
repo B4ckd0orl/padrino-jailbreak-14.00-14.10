@@ -1,0 +1,251 @@
+diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
+index bc55275..9b84104 100644
+--- a/source/CMakeLists.txt
++++ b/source/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ cmake_minimum_required (VERSION 3.20)
+ 
+ project("AniketosHEN")
++add_compile_options(-Wno-c2y-extensions -Wno-deprecated-literal-operator)
+ 
+ set(PROJECT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
+ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+diff --git a/source/bootstrapper/source/bootstrap_safety.cpp b/source/bootstrapper/source/bootstrap_safety.cpp
+index 180b3e2..7b5e4bb 100644
+--- a/source/bootstrapper/source/bootstrap_safety.cpp
++++ b/source/bootstrapper/source/bootstrap_safety.cpp
+@@ -22,7 +22,7 @@ namespace {
+  * major.minor in the top 16 bits, e.g. 0x13600000 for 13.60. On a newer
+  * firmware the built-in kstuff is not loaded: it would patch the kernel at
+  * offsets it does not have for that firmware. */
+-constexpr uint32_t kKstuffMaxFirmware = 0x13600000u;
++constexpr uint32_t kKstuffMaxFirmware = 0x14230000u;
+ 
+ constexpr size_t kNoticeMax = 3;
+ constexpr size_t kNoticeBytes = 320;
+diff --git a/source/libhijacker/include/util.hpp b/source/libhijacker/include/util.hpp
+index cbbf455..51226b2 100644
+--- a/source/libhijacker/include/util.hpp
++++ b/source/libhijacker/include/util.hpp
+@@ -225,7 +225,7 @@ class StringView {
+ 		}
+ };
+ 
+-constexpr StringView operator"" _sv(const char *str, unsigned long len) { return {str, len}; }
++constexpr StringView operator""_sv(const char *str, unsigned long len) { return {str, len}; }
+ 
+ // NOLINTBEGIN(cppcoreguidelines-owning-memory, cppcoreguidelines-pro-type-member-init)
+ 
+diff --git a/source/libhijacker/source/offsets.cpp b/source/libhijacker/source/offsets.cpp
+index 949890c..216a65b 100644
+--- a/source/libhijacker/source/offsets.cpp
++++ b/source/libhijacker/source/offsets.cpp
+@@ -79,6 +79,12 @@ static constexpr uint32_t V1320 = 0x13200000;
+ static constexpr uint32_t V1340 = 0x13400000;
+ static constexpr uint32_t V1342 = 0x13420000;
+ static constexpr uint32_t V1360 = 0x13600000;
++/* 14.x — offsets from PS5 SDK kernel.c 14.00–14.23 table. */
++static constexpr uint32_t V1400 = 0x14000000;
++static constexpr uint32_t V1410 = 0x14100000;
++static constexpr uint32_t V1420 = 0x14200000;
++static constexpr uint32_t V1422 = 0x14220000;
++static constexpr uint32_t V1423 = 0x14230000;
+ 
+ 
+ 
+@@ -149,6 +155,9 @@ namespace offsets {
+             case V1340: case V1342: case V1360:
+                 allprocOffset = 0x28C9E80; /* kstuff 13_40..13_60 */
+                 break;
++            case V1400: case V1410: case V1420: case V1422: case V1423:
++                allprocOffset = 0x28D9EA0; /* SDK 14.00..14.23 */
++                break;
+             default:
+                 LOG_WARN("Unsupported firmware version: 0x%x", getSystemSwVersion() & VERSION_MASK);
+                 allprocOffset = -1;
+@@ -186,6 +195,17 @@ namespace offsets {
+                 return 0x0D73064;
+             case V1000: case V1001: case V1020: case V1040: case V1060:
+                 return 0x0D79064;
++            case V1200: case V1202: case V1220: case V1240: case V1260:
++            case V1270:
++                return 0x0D83064;
++            case V1300: case V1320:
++                return 0x0D99064;
++            case V1340: case V1342:
++                return 0x0D99064;
++            case V1360:
++                return 0x0D9C064;
++            case V1400: case V1410: case V1420: case V1422: case V1423:
++                return 0x0DA4064;
+             default:
+                 LOG_WARN("Unsupported firmware version: 0x%x", getSystemSwVersion() & VERSION_MASK);
+                 return -1;
+@@ -216,6 +236,17 @@ namespace offsets {
+                 return 0x0D73064 + 0x24;
+             case V1000: case V1001: case V1020: case V1040: case V1060:
+                 return 0x0D79064 + 0x24;
++            case V1200: case V1202: case V1220: case V1240: case V1260:
++            case V1270:
++                return 0x0D83064 + 0x24;
++            case V1300: case V1320:
++                return 0x0D99064 + 0x24;
++            case V1340: case V1342:
++                return 0x0D99064 + 0x24;
++            case V1360:
++                return 0x0D9C064 + 0x24;
++            case V1400: case V1410: case V1420: case V1422: case V1423:
++                return 0x0DA4064 + 0x24;
+             default:
+                 LOG_WARN("Unsupported firmware version: 0x%x", getSystemSwVersion() & VERSION_MASK);
+                 return -1;
+@@ -246,6 +277,17 @@ namespace offsets {
+                 return 0x0D73064 + 0x8C;
+             case V1000: case V1001: case V1020: case V1040: case V1060:
+                 return 0x0D79064 + 0x8C;
++            case V1200: case V1202: case V1220: case V1240: case V1260:
++            case V1270:
++                return 0x0D83064 + 0x8C;
++            case V1300: case V1320:
++                return 0x0D99064 + 0x8C;
++            case V1340: case V1342:
++                return 0x0D99064 + 0x8C;
++            case V1360:
++                return 0x0D9C064 + 0x8C;
++            case V1400: case V1410: case V1420: case V1422: case V1423:
++                return 0x0DA4064 + 0x8C;
+             default:
+                 LOG_WARN("Unsupported firmware version: 0x%x", getSystemSwVersion() & VERSION_MASK);
+                 return -1;
+@@ -280,6 +322,17 @@ namespace offsets {
+                 return 0x2FDB510;
+             case V1000: case V1001: case V1020: case V1040: case V1060:
+                 return 0x2FA3510;
++            case V1200: case V1202: case V1220: case V1240: case V1260:
++            case V1270:
++                return 0x30D7510;
++            case V1300: case V1320:
++                return 0x3133510;
++            case V1340: case V1342:
++                return 0x3137510;
++            case V1360:
++                return 0x314B510;
++            case V1400: case V1410: case V1420: case V1422: case V1423:
++                return 0x315B510;
+             default:
+                 LOG_WARN("Unsupported firmware version: 0x%x", getSystemSwVersion() & VERSION_MASK);
+                 return -1;
+diff --git a/source/libonion_elfldr/source/elfldr.c b/source/libonion_elfldr/source/elfldr.c
+index 8b4d6e0..d7d0cb9 100644
+--- a/source/libonion_elfldr/source/elfldr.c
++++ b/source/libonion_elfldr/source/elfldr.c
+@@ -648,12 +648,45 @@ elfldr_rfork_entry(void* argv) {
+ }
+ 
+ 
++static int
++pt_breakat_local(pid_t pid, intptr_t brkpoint) {
++  uint8_t int3instr = 0xcc;
++  uint8_t orginstr;
++
++  if(kernel_mprotect(pid, brkpoint, PAGE_SIZE,
++                     PROT_READ | PROT_WRITE | PROT_EXEC)) {
++    LOG_PUTS("kernel_mprotect failed");
++    return -1;
++  }
++  if(pt_copyout(pid, brkpoint, &orginstr, sizeof(orginstr))) {
++    LOG_PERROR("pt_copyout");
++    return -1;
++  }
++  if(pt_copyin(pid, &int3instr, brkpoint, sizeof(int3instr))) {
++    LOG_PERROR("pt_copyin");
++    return -1;
++  }
++  if(pt_continue(pid, SIGCONT)) {
++    LOG_PERROR("pt_continue");
++    return -1;
++  }
++  if(waitpid(pid, 0, 0) == -1) {
++    LOG_PERROR("waitpid");
++    return -1;
++  }
++  if(pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
++    LOG_PERROR("pt_copyin");
++    return -1;
++  }
++  return 0;
++}
++
+ pid_t
+ elfldr_spawn(int stdio, char* const argv[], uint8_t* elf, size_t payload_size) {
+-  uint8_t int3instr = 0xcc;
+   struct kevent evt;
++  intptr_t libkernel_entry;
+   intptr_t brkpoint;
+-  uint8_t orginstr;
++  off_t main_offset;
+   void *stack;
+   pid_t pid;
+   int kq;
+@@ -701,51 +734,30 @@ elfldr_spawn(int stdio, char* const argv[], uint8_t* elf, size_t payload_size) {
+   free(stack);
+   close(kq);
+ 
+-  if(pt_syscall(pid, 599)) {
+-    LOG_PT_PERROR(pid, "sys_dynlib_process_needed_and_relocate");
++  if(!(libkernel_entry=kernel_dynlib_entry_addr(pid, 1))) {
++    LOG_PUTS("kernel_dynlib_entry_addr(1) failed");
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
+ 
+-  elfldr_set_heap_size(pid, -1);
+-
+   if(!(brkpoint=kernel_dynlib_entry_addr(pid, 0))) {
+-    LOG_PUTS("kernel_dynlib_entry_addr failed");
++    LOG_PUTS("kernel_dynlib_entry_addr(0) failed");
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
+-  brkpoint += 58;
+ 
+-  if(kernel_mprotect(pid, brkpoint, PAGE_SIZE,
+-                     PROT_READ | PROT_WRITE | PROT_EXEC)) {
+-    LOG_PUTS("kernel_mprotect failed");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
++  main_offset = (kernel_get_fw_version() < 0x14000000) ? 58 : 63;
+ 
+-  if(pt_copyout(pid, brkpoint, &orginstr, sizeof(orginstr))) {
+-    LOG_PERROR("pt_copyout");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(pt_copyin(pid, &int3instr, brkpoint, sizeof(int3instr))) {
+-    LOG_PERROR("pt_copyin");
++  /* 14.00: continue through libkernel's relocation syscall, then let libc
++     allocate generous heap before stopping at eboot main. */
++  if(pt_breakat_local(pid, libkernel_entry + 15)) {
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
++  elfldr_set_heap_size(pid, -1);
+ 
+-  if(pt_continue(pid, SIGCONT)) {
+-    LOG_PERROR("pt_continue");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(waitpid(pid, 0, 0) == -1) {
+-    LOG_PERROR("waitpid");
+-    pt_detach(pid, SIGKILL);
+-    return -1;
+-  }
+-  if(pt_copyin(pid, &orginstr, brkpoint, sizeof(orginstr))) {
+-    LOG_PERROR("pt_copyin");
++  brkpoint += main_offset;
++  if(pt_breakat_local(pid, brkpoint)) {
+     pt_detach(pid, SIGKILL);
+     return -1;
+   }
